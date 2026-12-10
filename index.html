@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="task_manager.css"/>
+    <title>Task Manager</title>
+</head>
+<body>
+
+    <div class="container" id="container">
+        <h1 id="personal-task-manager">Personal Task Manager</h1><br>
+
+        <h2 id="new-checkelist">Add Task</h2>
+        <input type="text" id="task-input" placeholder="Enter task"><br>
+        <h3 id="guiding-par">Set number of days to complete the task, optional </h3>
+        <input type="number" id="plan-completing-time" placeholder="days"><br>
+        <button id ="save-task-btn">Save</button> 
+        <button id="clear-task-btn">Clear</button>
+        <div class="add-task" id="add-task"></div><br>
+
+        <h1 id="my-checklists-">My Checklists </h1>
+        
+        <h2 id="recent-checklists">Recent Tasks</h2>
+        <div class="recent-tasks" id="recent-tasks"></div>
+        <br><button class="see-more-btn" id="see-more-recents-btn">See more</button><br>
+
+        <h2 id="incomplete-checkLists">Unfinished Tasks</h2>
+        <div class="incomplete-tasks" id="incomplete-tasks"></div>
+        <br><button class="see-more-btn" id="see-more-incomplete-btn">See more</button><br>
+
+        <h2 id="completed-checklists">Completed Tasks</h2>
+        <div class="completed-tasks" id="completed-tasks"></div>
+        <br><button class="see-more-btn" id="see-more-completed-btn">See more</button><br>
+
+    </div>
+
+    <script src="task_manager.js"></script>
+</body>
+</html>
