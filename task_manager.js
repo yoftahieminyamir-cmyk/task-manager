@@ -57,9 +57,9 @@ let deleteButton = document.createElement('button');// globally defined
 deleteButton.textContent = 'Delete';
 deleteButton.className = 'delete-btn';
 
-let competeButton = document.createElement('button'); // globally defined
-competeButton.textContent = 'Complete';
-competeButton.className = 'complete-btn';
+let completeButton = document.createElement('button'); // globally defined
+completeButton.textContent = 'Complete';
+completeButton.className = 'complete-btn';
 
 let recentTasks = document.getElementById('recent-tasks');
 let showMoreRecentBtn = document.getElementById('see-more-recents-btn');
@@ -116,7 +116,7 @@ function setupHolder(box, list, btn) {
 }
 
 let holders = {
-    recent:     setupHolder(recentTasks, recentTaskLists, showMoreRecentBtn),  // reuses your existing button
+    recent:     setupHolder(recentTasks, recentTaskLists, showMoreRecentBtn),  
     incomplete: setupHolder(incompleteTasks, incompleteTaskLists, showMoreIncompleteBtn),
     completed:  setupHolder(completedTasks, completedTaskLists, showMoreCompletedBtn)
 };
@@ -130,7 +130,7 @@ function placeTask(taskObj, newTask) {
     } else {
         target = holders.recent;
     }
-    target.list.prepend(newTask);   // prepend moves the <li> out of its old list
+    target.list.prepend(newTask); 
 }
 
 let tasksArray = [];
@@ -171,19 +171,21 @@ function renderTask(taskObj) {
     let completeDate = document.createElement('span');   // created first
     completeDate.classList.add('update-date');
 
-    let cloneCompleteButton = competeButton.cloneNode(true);
+    let cloneCompleteButton = completeButton.cloneNode(true);
 
     function formatSpan(ms) {
         let t = Math.floor(Math.abs(ms) / 1000);
-        if (t < 60) return `${t} scs`;
-        if (t < 3600) return `${Math.floor(t / 60)} mns`;
-        if (t < 86400) return `${Math.floor(t / 3600)} hrs`;
-        return `${Math.floor(t / 86400)} dys`;
+        let n, word;
+        if (t < 60)         { n = t;                           word = 'sec'; }
+        else if (t < 3600)  { n = Math.floor(t / 60);          word = 'min'; }
+        else if (t < 86400) { n = Math.floor(t / 3600);        word = 'hr';  }
+        else                { n = Math.floor(t / 86400);       word = 'day'; }
+        return `${n} ${word}${n === 1 ? '' : 's'}`;
     }
 
     let intervalId = null;   // countdown timer
     let agoId = null;        // "completed ago" timer
-    let expiredTime = null;  // afeter time is up
+    let expiredTime = null;  // after time is up
 
     function updateCountdown() {
         if (taskObj.completed) { clearInterval(intervalId); return; }
@@ -208,18 +210,14 @@ function renderTask(taskObj) {
         let s = left % 60;
         
         if (left <= 3600) {
-            countdown.classList.add('warnning');
+            countdown.classList.add('warning');
         }
 
-        countdown.textContent = `${d}d ${String(h).padStart(2, '0')}:
-        ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} left`;
+        countdown.textContent = `${d}d ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} left`;
     }
 
     function sinceTimeUp() {
-        let overdueMs = Date.now() - taskObj.dueAt;
-        countdown.textContent = taskObj.dueAt < 1e12
-            ? 'Invalid deadline'
-            : `${formatSpan(overdueMs)} passed away!`;
+        countdown.textContent = `${formatSpan(Date.now() - taskObj.dueAt)} overdue`;
     }
 
     function showIncomplete() {
@@ -235,15 +233,14 @@ function renderTask(taskObj) {
             return;
         }
 
-        taskObj.afterTimeUp = Date.now() - taskObj.dueAt;
-
-        if (taskObj.afterTimeUp <= 0) {
+        let overdueMs = Date.now() - taskObj.dueAt;
+        if (overdueMs <= 0) {
             completeDate.textContent = 'Waiting';
             clearInterval(expiredTime);
             return;
         }
 
-        countdown.classList.remove('warnning');
+        countdown.classList.remove('warning');
         clearInterval(intervalId);
         clearInterval(expiredTime);   // never keep two overdue timers
         completeDate.textContent = 'Not completed in time';
@@ -261,17 +258,17 @@ function renderTask(taskObj) {
         if (taskObj.delayTime === null || taskObj.delayTime === undefined) {
             countdown.textContent = 'Undetermined';
         } else if (taskObj.delayTime >= 0) {
-            countdown.textContent = `${formatSpan(taskObj.delayTime)} before planned date`;
+            countdown.textContent = `${formatSpan(taskObj.delayTime)} before due`;
         } else {
-            countdown.textContent = `${formatSpan(taskObj.delayTime)} after planned date`;
+            countdown.textContent = `${formatSpan(taskObj.delayTime)} after due`;
         }
 
-        countdown.classList.remove('warnning');
+        countdown.classList.remove('warning');
         clearInterval(intervalId);
         clearInterval(expiredTime); 
         clearInterval(agoId);
         updateCompletedAgo();
-        agoId = setInterval(updateCompletedAgo, 1000);   // no parentheses
+        agoId = setInterval(updateCompletedAgo, 1000);
     }
 
     if (taskObj.completed) {
@@ -293,7 +290,6 @@ function renderTask(taskObj) {
         taskObj.delayTime = taskObj.dueAt ? taskObj.dueAt - nowMs : null;
 
         showCompleted();
-        newTask.append(label, createdAt, planSpan, countdown, completeDate, cloneCompleteButton, cloneDeleteButton);
         placeTask(taskObj, newTask);
         saveTasks();
     });
@@ -312,16 +308,8 @@ function renderTask(taskObj) {
         }
     });
 
-    if (taskObj.completed) {
-        newTask.append(label, createdAt, planSpan, countdown, completeDate, cloneCompleteButton, cloneDeleteButton);
-        completedTaskLists.prepend(newTask);
-    } else if (!taskObj.completed && taskObj.dueAt && (taskObj.dueAt - Date.now() <= 0)) {
-        newTask.append(label, createdAt, planSpan, countdown, completeDate, cloneCompleteButton, cloneDeleteButton);
-        incompleteTaskLists.prepend(newTask);
-    } else {
-        newTask.append(label, createdAt, planSpan, countdown, completeDate, cloneCompleteButton, cloneDeleteButton);
-        placeTask(taskObj, newTask);
-    }
+    newTask.append(label, createdAt, planSpan, countdown, completeDate, cloneCompleteButton, cloneDeleteButton);
+    placeTask(taskObj, newTask);
 }
 
 function addTask() {
