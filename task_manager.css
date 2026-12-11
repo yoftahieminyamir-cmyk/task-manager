@@ -142,10 +142,10 @@ body {
 }
 
 .container .task-list {
-    width: 96%;
+    width: 97%;
     margin: 0 auto;
     padding: 0;
-    margin-left: 10px;
+    margin-left: 5px;
     margin-bottom: 0;
 }
 
@@ -159,7 +159,7 @@ body {
 }
 
 .container .task-list span{
-    margin-left: 10px;
+    margin-left: 5px;
     margin-right: 3px;  
     border-right: 1px solid black; 
 }
@@ -184,9 +184,11 @@ body {
     width: 115px;
     margin-right: 3px;
 }
+
 .container .countdown {
     font-size: 15px;
-    width: 115px;
+    width: 140px;
+    flex-shrink: 0;
     margin-right: 3px;
 }
 
@@ -215,6 +217,15 @@ body {
     cursor: pointer;
 }
 
-.container .warnning {
+.container .warning {
     color: #cc0000;
+}
+
+@media (max-width: 600px) {
+    .container .task-item {
+        flex-wrap: wrap;
+    }
+    .container .countdown {
+        min-width: 0;
+    }
 }
