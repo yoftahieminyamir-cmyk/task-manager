@@ -1,6 +1,11 @@
 body {
     background-color: #1b4d4e;
 }
+
+* {
+    box-sizing: border-box;
+}
+
 .container {
     background-color: #bebebe;
     display: block;
@@ -52,13 +57,6 @@ body {
 
 .container button:hover {
     opacity: 0.80;
-}
-.container .recent-tasks {
-    display: block;
-    text-align: left;
-    height: 120px;
-    overflow: hidden;
-    margin-bottom: 0;
 }
 
 .task-list li:nth-child(2n + 1) {
@@ -221,11 +219,102 @@ body {
     color: #cc0000;
 }
 
+
 @media (max-width: 600px) {
+
+    /* Main container */
+    .container {
+        width: 96%;
+        margin: 0 auto 20px;
+        padding: 10px;
+    }
+
+    /* Headings */
+    .container h1 {
+        font-size: 23px;
+        margin-right: 0;
+    }
+
+    .container h2 {
+        font-size: 19px;
+    }
+
+    .container h3 {
+        font-size: 15px;
+    }
+
+    /* Guiding paragraph */
+    .container #guiding-par {
+        display: block;
+        text-align: center;
+    }
+
+    /* Input fields */
+    .container #task-input {
+        width: 100%;
+        max-width: 485px;
+        box-sizing: border-box;
+    }
+
+    .container #plan-completing-time {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Task containers */
+    .container div {
+        max-width: 100%;
+    }
+
+    .container .task-list {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    /* Individual task */
     .container .task-item {
         flex-wrap: wrap;
-    }
-    .container .countdown {
         min-width: 0;
+        gap: 6px;
+        font-size: 15px;
+        padding: 8px 3px;
     }
+
+    /* Task title */
+    .container .task-list .task-title {
+        flex: 1 1 100%;
+        min-width: 0;
+        width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    /* Dates, plan and countdown */
+    .container .task-list .created-at,
+    .container .task-list .update-date,
+    .container .plan,
+    .container .countdown {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: auto;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .container .countdown {
+        flex-shrink: 1;
+    }
+
+    /* Action buttons */
+    .container .complete-btn,
+    .container .delete-btn {
+        padding: 6px 8px;
+        margin: 3px;
+    }
+
+    /* See more / See less */
+    .container .see-more-btn,
+    .container .see-less-btn {
+        padding: 7px 12px;
+    }
+
 }
