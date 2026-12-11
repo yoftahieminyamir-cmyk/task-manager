@@ -26,12 +26,10 @@ addBtn.onclick = function () {
 
     if (taskText == '') return;
     
-    addBtn.classList.add('action-based-change');
     addBtn.textContent = 'Saved';
     addBtn.style.backgroundColor = 'green';
 
     setTimeout(function() {
-        addBtn.classList.remove('action-based-change');
         addBtn.style.backgroundColor = 'black';
         addBtn.textContent = 'Save';
     }, 1500);
@@ -63,23 +61,44 @@ completeButton.className = 'complete-btn';
 
 let recentTasks = document.getElementById('recent-tasks');
 let showMoreRecentBtn = document.getElementById('see-more-recents-btn');
-let recentTaskLists = document.createElement('ol');
-recentTaskLists.className = 'task-list';
-recentTasks.insertBefore(recentTaskLists, recentTasks.firstElementChild);
 
 let incompleteTasks = document.getElementById('incomplete-tasks');
 let showMoreIncompleteBtn = document.getElementById('see-more-incomplete-btn');
-let incompleteTaskLists = document.createElement('ol');
-incompleteTaskLists.classList = 'task-list';
-incompleteTasks.insertBefore(incompleteTaskLists, incompleteTasks.firstElementChild);
 
 let completedTasks = document.getElementById('completed-tasks');
 let showMoreCompletedBtn = document.getElementById('see-more-completed-btn');
-let completedTaskLists = document.createElement('ol');
-completedTaskLists.className = 'task-list';
-completedTasks.insertBefore(completedTaskLists, completedTasks.firstElementChild);
 
-let maxVisible = 3;
+function makeTable(box) {
+    let table = document.createElement('table');
+    table.className = 'task-table';
+
+    let thead = document.createElement('thead');
+    let headRow = document.createElement('tr');
+    ['Task', 'Added at', 'Planned days', 'Countdown', 'Status', 'Action buttons'].forEach(function (text) {
+        let th = document.createElement('th');
+        th.textContent = text;
+        headRow.append(th);
+    });
+    thead.append(headRow);
+
+    let tbody = document.createElement('tbody');
+    table.append(thead, tbody);
+    box.insertBefore(table, box.firstElementChild);
+
+    return tbody;   // tasks go into the tbody
+}
+
+let recentTaskLists = makeTable(recentTasks);
+let incompleteTaskLists = makeTable(incompleteTasks);
+let completedTaskLists = makeTable(completedTasks);
+
+let maxVisible = window.innerWidth < 600 ? 3 : 5;
+
+window.addEventListener('resize', function () {
+    maxVisible = window.innerWidth < 600 ? 3 : 5;
+    // re-run each holder's update so the rows and button refresh
+    Object.values(holders).forEach(function (h) { h.update(); });
+});
 
 function setupHolder(box, list, btn) {
     box.classList.add('task-box');
@@ -91,28 +110,35 @@ function setupHolder(box, list, btn) {
     }
     btn.textContent = 'See more';
 
-    btn.addEventListener('click', function () {  // attached once per holder
-        let expanded = box.classList.toggle('show-more');
+    function applyState() {
+        let expanded = box.classList.contains('show-more');
+        btn.className = expanded ? 'see-less-btn' : 'see-more-btn';
         btn.textContent = expanded ? 'See less' : 'See more';
-        btn.classList.remove(expanded ? 'see-more-btn' : 'see-less-btn');
-        btn.classList.add(expanded ? 'see-less-btn' : 'see-more-btn');
+    }
+
+    btn.addEventListener('click', function () {
+        box.classList.toggle('show-more');
+        applyState();
     });
 
     function update() {
+        Array.from(list.children).forEach(function (row, i) {
+            row.classList.toggle('extra-row', i >= maxVisible);
+        });
+
         if (list.children.length <= maxVisible) {
             btn.style.display = 'none';
             box.classList.remove('show-more');
-            btn.textContent = 'See more';
         } else {
             btn.style.display = '';
-            btn.className = 'see-more-btn';
         }
+        applyState();
     }
 
     new MutationObserver(update).observe(list, { childList: true });
     update();
 
-    return { box, list, btn };
+    return { box, list, btn, update };
 }
 
 let holders = {
@@ -150,7 +176,7 @@ function loadTasks() {
 }
 
 function renderTask(taskObj) {
-    let newTask = document.createElement('li');
+    let newTask = document.createElement('tr');
     newTask.className = 'task-item';
 
     let label = document.createElement('span');
@@ -308,7 +334,20 @@ function renderTask(taskObj) {
         }
     });
 
-    newTask.append(label, createdAt, planSpan, countdown, completeDate, cloneCompleteButton, cloneDeleteButton);
+    function cell(...nodes) {
+        let td = document.createElement('td');
+        td.append(...nodes);
+        return td;
+    }
+
+    newTask.append(
+        cell(label),
+        cell(createdAt),
+        cell(planSpan),
+        cell(countdown),
+        cell(completeDate),
+        cell(cloneCompleteButton, cloneDeleteButton)
+    );
     placeTask(taskObj, newTask);
 }
 

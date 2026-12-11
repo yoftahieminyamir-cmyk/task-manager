@@ -21,6 +21,11 @@ body {
     margin-bottom: 10px;
     margin-right: 30px;
     border-bottom: 1px solid black;
+    font-size: clamp(20px, 5vw, 24px);
+}
+
+.container h2 {
+    font-size: clamp(16px, 4.2vw, 19px);
 }
 
 .container #recent-checklists {
@@ -28,7 +33,7 @@ body {
     margin-bottom: 5px;
 }
 
-.container #incomplete-checkLists {
+.container #incomplete-checklists {
     color: #cc0000;
     margin-bottom: 5px;
 }
@@ -49,6 +54,7 @@ body {
 .container div {
     display: block;
     width: 100%;
+    margin: 0 0 5px 0;
 }
 .container button {
     cursor: pointer;
@@ -59,57 +65,13 @@ body {
     opacity: 0.80;
 }
 
-.task-list li:nth-child(2n + 1) {
-    background-color: rgba(0, 0, 0, 0.15);
-}
-
-.task-list li:nth-child(2n + 2) {
-    background-color: rgba(85, 85, 85, 0.4);
-}
-
-.container .task-box:not(.show-more) .task-list li:nth-child(n + 4) {
-    display: none;
-}
-
-.container .task-box {
-    display: block;
-    text-align: left;
-    scroll-behavior: smooth;
-}
-
-.container .show-more {
-    display: block;
-    text-align: left;
-    height: auto;
-
-}
-
-.container .see-more-btn {
-    background-color: rgba(0, 0, 0, 0.85);
-    color: white;
-    border: 2px solid rgba(0, 0, 0, 0.15);;
-    border-radius: 8px;
-    padding: 5px 12px;
-    margin-bottom: 10px;
-    cursor: pointer;
-}
-
-.container .see-less-btn {
-    background-color: #555555;
-    color: white;
-    border: 2px solid #555555;
-    border-radius: 8px;
-    padding: 5px 12px;
-    margin-bottom: 10px;
-    cursor: pointer;
-}
-
 .container #task-input {
     padding: 10px;
     margin: 0px 0px 10px 0px;
     border: 1px solid #ccc;
     border-radius: 10px;
-    width: 485px;
+    width: 100%;
+    max-width: 485px;
     background-color: #002147;
     color: white;
 }
@@ -124,13 +86,7 @@ body {
     color: white;
 }
 
-.container #save-task-btn {
-    background-color: black;
-    color: white;
-    padding: 5px 20px;
-    border: none;
-    border-radius: 8px;
-}
+.container #save-task-btn,
 .container #clear-task-btn {
     background-color: black;
     color: white;
@@ -139,55 +95,81 @@ body {
     border-radius: 8px;
 }
 
-.container .task-list {
+.container .see-more-btn {
+    background-color: rgba(0, 0, 0, 0.85);
+    color: white;
+    border: 2px solid rgba(0, 0, 0, 0.15);
+    border-radius: 8px;
+    padding: 5px 12px;
+    margin-bottom: 10px;
+}
+
+.container .see-less-btn {
+    background-color: #555555;
+    color: white;
+    border: 2px solid #555555;
+    border-radius: 8px;
+    padding: 5px 12px;
+    margin-bottom: 10px;
+}
+
+/* ---------- Tables ---------- */
+.container .task-box {
+    display: block;
+    text-align: left;
+    scroll-behavior: smooth;
+    overflow-x: auto;          /* sideways scroll on small screens */
+}
+
+.container .task-table {
     width: 97%;
-    margin: 0 auto;
-    padding: 0;
-    margin-left: 5px;
-    margin-bottom: 0;
+    margin: 0 auto 5px 5px;
+    border-collapse: collapse;
+    border: 2px solid black;
+    font-size: 15px;
 }
 
-.container .task-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+.container .task-table th,
+.container .task-table td {
+    padding: 6px 10px;
+    text-align: left;
+    vertical-align: middle;
+    border: 1px solid black;
+}
+
+.container .task-table th {
+    background-color: rgba(0, 0, 0, 0.40);
     font-size: 20px;
-    margin: 0;
-    padding-bottom: 5px;
+    border-bottom: 1.8px solid black;
 }
 
-.container .task-list span{
-    margin-left: 5px;
-    margin-right: 3px;  
-    border-right: 1px solid black; 
+.container .task-table tbody tr:nth-child(odd) {
+    background-color: rgba(0, 0, 0, 0.15);
 }
 
-.container .task-list .task-title {
-    width: 250px;
+.container .task-table tbody tr:nth-child(even) {
+    background-color: rgba(85, 85, 85, 0.4);
 }
 
-.container .task-list .created-at {
-    font-size: 15px;
-    width: 130px;
+/* See more: hide rows after the 3rd or 5th row depending on the window size*/
+.container .task-box:not(.show-more) .extra-row {
+    display: none;
 }
 
-.container .task-list .update-date {
-    font-size: 15px;
-    width: 158px;
-    margin-right: 3px;
+/* hide the table and its header when a section is empty */
+.container .task-table:has(tbody:empty) {
+    display: none;
 }
 
-.container .plan {
-    font-size: 15px;
-    width: 115px;
-    margin-right: 3px;
+/* column hints */
+.container .task-title {
+    font-size: 20px;
 }
 
-.container .countdown {
-    font-size: 15px;
-    width: 140px;
-    flex-shrink: 0;
-    margin-right: 3px;
+.container .task-table th:last-child,
+.container .task-table td:last-child {
+    text-align: center;
+    white-space: nowrap;       /* keep both buttons on one line */
 }
 
 .container .complete-btn {
@@ -210,111 +192,65 @@ body {
     width: 60px;
 }
 
-.container .action-based-change {
-    background-color: black;
-    cursor: pointer;
-}
-
 .container .warning {
     color: #cc0000;
 }
 
-
 @media (max-width: 600px) {
-
-    /* Main container */
     .container {
         width: 96%;
         margin: 0 auto 20px;
         padding: 10px;
     }
 
-    /* Headings */
-    .container h1 {
-        font-size: 23px;
-        margin-right: 0;
-    }
+    .container h1 { margin-right: 0; }
 
-    .container h2 {
-        font-size: 19px;
-    }
-
-    .container h3 {
-        font-size: 15px;
-    }
-
-    /* Guiding paragraph */
     .container #guiding-par {
         display: block;
         text-align: center;
     }
 
-    /* Input fields */
     .container #task-input {
         width: 100%;
         max-width: 485px;
-        box-sizing: border-box;
     }
 
     .container #plan-completing-time {
         max-width: 100%;
-        box-sizing: border-box;
     }
 
-    /* Task containers */
     .container div {
         max-width: 100%;
     }
 
-    .container .task-list {
+    .container .task-table {
         width: 100%;
         margin-left: 0;
-    }
-
-    /* Individual task */
-    .container .task-item {
-        flex-wrap: wrap;
-        min-width: 0;
-        gap: 6px;
-        font-size: 15px;
-        padding: 8px 3px;
-    }
-
-    /* Task title */
-    .container .task-list .task-title {
-        flex: 1 1 100%;
-        min-width: 0;
-        width: 100%;
-        overflow-wrap: anywhere;
-    }
-
-    /* Dates, plan and countdown */
-    .container .task-list .created-at,
-    .container .task-list .update-date,
-    .container .plan,
-    .container .countdown {
-        flex: 1 1 auto;
-        min-width: 0;
-        width: auto;
         font-size: 12px;
+    }
+
+    .container .task-table th,
+    .container .task-table td {
+        padding: 4px 6px;
+    }
+
+    .container .task-title {
+        font-size: 15px;
         overflow-wrap: anywhere;
     }
 
-    .container .countdown {
-        flex-shrink: 1;
+    .container .task-table th {
+        font-size: 14px;
     }
 
-    /* Action buttons */
     .container .complete-btn,
     .container .delete-btn {
         padding: 6px 8px;
         margin: 3px;
     }
 
-    /* See more / See less */
     .container .see-more-btn,
     .container .see-less-btn {
         padding: 7px 12px;
     }
-
 }
